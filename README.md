@@ -7,12 +7,12 @@
 Projeto de estudo: o começo de uma API REST com Node.js e Express 5.
 
 ## Estado
-Incompleto e parado. Hoje o repositório tem só o esqueleto:
+Projeto de estudo, parado. A API sobe e responde com mensagens fixas, sem banco de dados:
 
 - `server.js` cria o servidor HTTP na porta `PORT` (padrão 4000).
-- `app.js` monta o Express, com uma rota de produtos em `/api/v1/products` e uma resposta genérica em `/api/v1`.
-
-O `app.js` importa `./router/api/v1/product`, que ainda não existe no repositório, então **a aplicação não inicia** como está. Os scripts `start` e `release` do `package.json` também apontam para arquivos que não existem (`index.js` e `scripts/release.js`).
+- `app.js` monta o Express: `/api/v1` (healthcheck), `/api/v1/products`, `/api/v1/orders`, `/api/v1/providers` (todas com `/:id` opcional e qualquer método) e `/api/v1/history`, que lista as operações feitas desde que o servidor subiu (só em memória).
+- `router/api/v1/` encaminha cada recurso para `internal/api/v1/request.js`, que responde por método; `internal/api/v1/history.js` guarda o histórico.
+- Os scripts `lint` e `test` do `package.json` chamam ESLint e Jest, mas ainda não há configuração do ESLint nem testes.
 
 ## Requisitos e instalação
 - Node.js 20 ou mais novo.
@@ -22,21 +22,21 @@ npm ci
 ```
 
 ## Uso
-Quando a rota de produtos existir, o servidor sobe com:
-
 ```bash
-node server.js
+node server.js          # ou: npm start (com nodemon)
+curl localhost:4000/api/v1/products/especial
 ```
 
 ## Verificações e CI
-Não há testes. A única checagem local é a de sintaxe:
+Não há testes. As checagens locais são a de sintaxe e a de carga (resolve todos os `require` e registra as rotas):
 
 ```bash
 node --check app.js && node --check server.js
+node -e "require('./app')"
 ```
 
 No GitHub, todo PR e todo push na `master` rodam dois workflows:
-- `ci`: instala as dependências e roda a checagem de sintaxe.
+- `ci`: instala as dependências e roda as checagens de sintaxe e de carga.
 - `security`: segredos, dependências vulneráveis, análise estática e os próprios workflows. Uma falha na `master` abre uma issue `security-scan`.
 
 O `claude` é o revisor sob demanda: comentar `@claude` num PR ou numa issue, ou rodar o workflow à mão para uma auditoria que abre issues. Só o dono do repositório consegue acioná-lo.
@@ -44,7 +44,11 @@ O `claude` é o revisor sob demanda: comentar `@claude` num PR ou numa issue, ou
 ## Estrutura
 - `server.js`: ponto de entrada.
 - `app.js`: aplicação Express e rotas.
-- `package.json`, `package-lock.json`: dependências (só o Express).
+- `router/api/v1/`: um roteador por recurso.
+- `internal/api/v1/`: respostas por método e histórico.
+- `utils/httpError.js`: erro com status HTTP.
+- `scripts/`: ajudantes de release (`npm version` + push).
+- `package.json`, `package-lock.json`: dependências.
 
 ## Segurança
 Relate vulnerabilidades pela aba **Security** (**Report a vulnerability**), não por issue pública.

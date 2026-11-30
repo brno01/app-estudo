@@ -37,3 +37,7 @@ jobs:
       # There are no tests yet; this only checks that the sources parse.
       - name: Syntax
         run: node --check app.js && node --check server.js
+
+      # Loading the app resolves every require and registers every route, so a bad path fails here.
+      - name: Load
+        run: node -e "require('./app')"
