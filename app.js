@@ -2,8 +2,7 @@ const express = require('express');
 const morgan = require('morgan');
 const { createError } = require('./utils/httpError');
 
-const apiV1ProviderRequestRouter = require('./internal/api/v1/request'); // não muda
-const apiV1ProviderHistoryRouter = require('./internal/api/v1/history'); // histórico
+const history = require('./internal/api/v1/history');
 const apiV1ProductRouter = require('./router/api/v1/product');
 const apiV1OrderRouter = require('./router/api/v1/order');
 const apiV1ProviderRouter = require('./router/api/v1/provider');
@@ -19,7 +18,9 @@ app.use('/api/v1/orders', apiV1OrderRouter);
 app.use('/api/v1/providers', apiV1ProviderRouter);
 
 // Endpoint para consultar histórico
-app.use('/api/v1/history', apiV1ProviderHistoryRouter);
+app.get('/api/v1/history', (req, res) => {
+    res.status(200).json(history.getHistory());
+});
 
 // Healthcheck
 app.get('/api/v1', (req, res) => {
